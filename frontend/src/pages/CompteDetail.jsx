@@ -1,11 +1,9 @@
-import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
+import { fmt, date, datetime, STATUT_COMPTE_BADGE, TYPE_TX_BADGE } from '../utils';
+import { Spinner, EmptyRow, DetailItem } from '../components/ui';
 import { ArrowLeft } from 'lucide-react';
-
-const statutBadge = { ACTIF: 'badge-success', BLOQUE: 'badge-danger', CLOTURE: 'badge-neutral' };
-const typeBadge = { DEPOT: 'badge-success', RETRAIT: 'badge-danger', VIREMENT: 'badge-info' };
-const fmt = (n) => Number(n || 0).toLocaleString('fr-MA', { minimumFractionDigits: 2 });
+import { useState, useEffect } from 'react';
 
 export default function CompteDetail() {
   const { numCompte } = useParams();
@@ -20,7 +18,7 @@ export default function CompteDetail() {
       .finally(() => setLoading(false));
   }, [numCompte]);
 
-  if (loading) return <div className="loading"><div className="spinner"></div></div>;
+  if (loading) return <Spinner />;
   if (!compte) return null;
 
   return (
@@ -36,31 +34,30 @@ export default function CompteDetail() {
           <div className="card">
             <div className="card-header"><h3 className="card-title">Détails du compte</h3></div>
             <div className="card-body">
-              <div className="detail-item"><div className="detail-label">N° Compte</div><div className="detail-value">{compte.numCompte}</div></div>
-              <div className="detail-item"><div className="detail-label">Type</div><div className="detail-value"><span className="badge badge-info">{compte.typeCompte}</span></div></div>
-              <div className="detail-item"><div className="detail-label">Solde</div><div className="detail-value" style={{ fontSize: 22, fontWeight: 800, color: 'var(--primary)' }}>{fmt(compte.solde)} MAD</div></div>
-              <div className="detail-item"><div className="detail-label">Statut</div><div className="detail-value"><span className={`badge ${statutBadge[compte.statut]}`}>{compte.statut}</span></div></div>
-              <div className="detail-item"><div className="detail-label">Client</div><div className="detail-value">{compte.clientNom} {compte.clientPrenom}</div></div>
-              <div className="detail-item"><div className="detail-label">Date d'ouverture</div><div className="detail-value">{new Date(compte.dateCreation).toLocaleDateString('fr-FR')}</div></div>
+              <DetailItem label="N° Compte">{compte.numCompte}</DetailItem>
+              <DetailItem label="Type"><span className="badge badge-info">{compte.typeCompte}</span></DetailItem>
+              <DetailItem label="Solde"><span style={{ fontSize: 22, fontWeight: 800, color: 'var(--primary)' }}>{fmt(compte.solde)} MAD</span></DetailItem>
+              <DetailItem label="Statut"><span className={`badge ${STATUT_COMPTE_BADGE[compte.statut]}`}>{compte.statut}</span></DetailItem>
+              <DetailItem label="Client">{compte.clientNom} {compte.clientPrenom}</DetailItem>
+              <DetailItem label="Date d'ouverture">{date(compte.dateCreation)}</DetailItem>
             </div>
           </div>
-
           <div className="card">
-            <div className="card-header"><h3 className="card-title">Historique des transactions ({transactions.length})</h3></div>
+            <div className="card-header"><h3 className="card-title">Historique ({transactions.length})</h3></div>
             <div style={{ overflow: 'auto' }}>
               <table>
                 <thead><tr><th>Date</th><th>Type</th><th>Montant</th><th>Description</th><th>Par</th></tr></thead>
                 <tbody>
                   {transactions.map(t => (
                     <tr key={t.id}>
-                      <td>{new Date(t.dateTransaction).toLocaleString('fr-FR')}</td>
-                      <td><span className={`badge ${typeBadge[t.typeTransaction]}`}>{t.typeTransaction}</span></td>
+                      <td>{datetime(t.dateTransaction)}</td>
+                      <td><span className={`badge ${TYPE_TX_BADGE[t.typeTransaction]}`}>{t.typeTransaction}</span></td>
                       <td style={{ fontWeight: 700 }}>{fmt(t.montant)} MAD</td>
                       <td>{t.description || '—'}</td>
                       <td>{t.effectueParNom || '—'}</td>
                     </tr>
                   ))}
-                  {!transactions.length && <tr><td colSpan={5}><div className="empty-state"><p>Aucune transaction</p></div></td></tr>}
+                  {!transactions.length && <EmptyRow colSpan={5} message="Aucune transaction" />}
                 </tbody>
               </table>
             </div>

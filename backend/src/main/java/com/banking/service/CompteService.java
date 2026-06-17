@@ -22,6 +22,7 @@ public class CompteService {
     private final ClientService clientService;
     private final JournalAuditService auditService;
     private final com.banking.repository.TransactionRepository transactionRepository;
+    private final com.banking.repository.ClientRepository clientRepository;
 
     @Transactional(readOnly = true)
     public List<Compte> getAll() {
@@ -37,6 +38,16 @@ public class CompteService {
     @Transactional(readOnly = true)
     public List<Compte> getByClientId(Long clientId) {
         return compteRepository.findByClientIdWithRelations(clientId);
+    }
+
+    /**
+     * Retourne les comptes du CLIENT connecté uniquement
+     */
+    @Transactional(readOnly = true)
+    public List<Compte> getMesComptes(User clientUser) {
+        com.banking.entity.Client client = clientRepository.findByUserAccountId(clientUser.getId())
+                .orElseThrow(() -> new RuntimeException("Profil client introuvable pour cet utilisateur"));
+        return compteRepository.findByClientIdWithRelations(client.getId());
     }
 
     @Transactional
@@ -57,7 +68,7 @@ public class CompteService {
         compteRepository.save(compte);
         auditService.log("OUVERTURE_COMPTE",
                 "Compte " + numCompte + " ouvert pour " + client.getNom() + " " + client.getPrenom() + " (Type: " + dto.getTypeCompte() + ")",
-                currentUser);
+                currentUser.getId());
         return compteRepository.findByNumCompteWithRelations(numCompte)
                 .orElseThrow(() -> new RuntimeException("Erreur lors de la récupération du compte"));
     }
@@ -71,7 +82,7 @@ public class CompteService {
         Compte saved = compteRepository.save(compte);
         auditService.log("CHANGEMENT_STATUT_COMPTE",
                 "Compte " + numCompte + " : " + ancien + " → " + statut,
-                currentUser);
+                currentUser.getId());
         return saved;
     }
 
@@ -83,6 +94,6 @@ public class CompteService {
         transactionRepository.deleteAll(transactions);
         
         compteRepository.delete(compte);
-        auditService.log("SUPPRESSION_COMPTE", "Compte " + numCompte + " supprimé", currentUser);
+        auditService.log("SUPPRESSION_COMPTE", "Compte " + numCompte + " supprimé", currentUser.getId());
     }
 }

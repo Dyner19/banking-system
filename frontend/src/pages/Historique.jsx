@@ -1,25 +1,16 @@
-import { useState, useEffect } from 'react';
-import api from '../api/axios';
-
-const typeBadge = { DEPOT: 'badge-success', RETRAIT: 'badge-danger', VIREMENT: 'badge-info' };
-const fmt = (n) => Number(n || 0).toLocaleString('fr-MA', { minimumFractionDigits: 2 });
+import { useState } from 'react';
+import { useApi } from '../hooks/useApi';
+import { fmt, TYPE_TX_BADGE, datetime } from '../utils';
+import { PageHeader, Spinner, EmptyRow } from '../components/ui';
 
 export default function Historique() {
-  const [transactions, setTransactions] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('ALL');
-
-  useEffect(() => {
-    api.get('/transactions').then(r => setTransactions(r.data)).finally(() => setLoading(false));
-  }, []);
-
+  const { data: transactions, loading } = useApi('/transactions');
   const filtered = filter === 'ALL' ? transactions : transactions.filter(t => t.typeTransaction === filter);
 
   return (
     <>
-      <div className="page-header">
-        <div><h1 className="page-title">Historique</h1><p className="page-subtitle">Toutes les transactions</p></div>
-      </div>
+      <PageHeader title="Historique" subtitle="Toutes les transactions" />
       <div className="page-content">
         <div className="action-bar">
           <div className="tabs" style={{ marginBottom: 0 }}>
@@ -31,17 +22,15 @@ export default function Historique() {
           </div>
           <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{filtered.length} transaction(s)</span>
         </div>
-
-        {loading ? <div className="loading"><div className="spinner"></div></div> : (
+        {loading ? <Spinner /> : (
           <div className="table-container">
             <table>
               <thead><tr><th>ID</th><th>Date</th><th>Type</th><th>Montant</th><th>Compte Source</th><th>Compte Dest.</th><th>Description</th><th>Par</th></tr></thead>
               <tbody>
                 {filtered.map(t => (
                   <tr key={t.id}>
-                    <td>#{t.id}</td>
-                    <td>{new Date(t.dateTransaction).toLocaleString('fr-FR')}</td>
-                    <td><span className={`badge ${typeBadge[t.typeTransaction]}`}>{t.typeTransaction}</span></td>
+                    <td>#{t.id}</td><td>{datetime(t.dateTransaction)}</td>
+                    <td><span className={`badge ${TYPE_TX_BADGE[t.typeTransaction]}`}>{t.typeTransaction}</span></td>
                     <td style={{ fontWeight: 700 }}>{fmt(t.montant)} MAD</td>
                     <td><code>{t.compteSource || '—'}</code></td>
                     <td><code>{t.compteDestination || '—'}</code></td>
@@ -49,7 +38,7 @@ export default function Historique() {
                     <td>{t.effectueParNom || '—'}</td>
                   </tr>
                 ))}
-                {!filtered.length && <tr><td colSpan={8}><div className="empty-state"><p>Aucune transaction</p></div></td></tr>}
+                {!filtered.length && <EmptyRow colSpan={8} message="Aucune transaction" />}
               </tbody>
             </table>
           </div>

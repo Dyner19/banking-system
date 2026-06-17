@@ -30,6 +30,19 @@ public class CompteController {
         return ResponseEntity.ok(comptes);
     }
 
+    /**
+     * CLIENT — retourne uniquement ses propres comptes
+     */
+    @GetMapping("/mes-comptes")
+    @PreAuthorize("hasRole('CLIENT')")
+    public ResponseEntity<List<CompteDTO>> getMesComptes(
+            @AuthenticationPrincipal User currentUser) {
+        List<CompteDTO> comptes = compteService.getMesComptes(currentUser).stream()
+                .map(this::toDTO)
+                .toList();
+        return ResponseEntity.ok(comptes);
+    }
+
     @GetMapping("/{numCompte}")
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT_BANCAIRE', 'CHEF_AGENCE')")
     public ResponseEntity<CompteDTO> getByNumCompte(@PathVariable String numCompte) {

@@ -28,6 +28,18 @@ public class Client {
     @Column(nullable = false, length = 100)
     private String prenom;
 
+    @Column(name = "client_code", unique = true, length = 20)
+    private String clientCode;
+
+    /** Mot de passe en clair conservé pour consultation par l'agent */
+    @Column(name = "mot_de_passe_clair", length = 100)
+    private String motDePasseClair;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_account_id", unique = true)
+    @JsonIgnore
+    private User userAccount;
+
     @Column(nullable = false, unique = true, length = 20)
     private String cin;
 
@@ -42,7 +54,7 @@ public class Client {
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "VARCHAR(20)")
     private StatutClient statut = StatutClient.ACTIF;
 
     @Builder.Default

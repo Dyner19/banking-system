@@ -47,7 +47,7 @@ public class UserService {
         User saved = userRepository.save(user);
         auditService.log("CRÉATION_UTILISATEUR",
                 "Utilisateur créé : " + saved.getNomComplet() + " (Login: " + saved.getLogin() + ", Rôle: " + saved.getRole() + ")",
-                currentUser);
+                currentUser.getId());
         return saved;
     }
 
@@ -64,7 +64,7 @@ public class UserService {
         User saved = userRepository.save(user);
         auditService.log("MODIFICATION_UTILISATEUR",
                 "Utilisateur modifié : " + saved.getNomComplet(),
-                currentUser);
+                currentUser.getId());
         return saved;
     }
 
@@ -76,7 +76,7 @@ public class UserService {
         User saved = userRepository.save(user);
         auditService.log("TOGGLE_UTILISATEUR",
                 "Utilisateur " + saved.getNomComplet() + " : " + (saved.getActif() ? "Activé" : "Désactivé"),
-                currentUser);
+                currentUser.getId());
         return saved;
     }
 }

@@ -35,6 +35,13 @@ public class User implements UserDetails {
     @Column(name = "nom_complet", nullable = false, length = 100)
     private String nomComplet;
 
+    @Column(unique = true, length = 150)
+    private String email;
+
+    @Builder.Default
+    @Column(name = "doit_changer_mot_de_passe", columnDefinition = "TINYINT(1) DEFAULT 0")
+    private Boolean doitChangerMotDePasse = false;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;

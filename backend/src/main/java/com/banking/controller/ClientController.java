@@ -25,32 +25,46 @@ public class ClientController {
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT_BANCAIRE', 'CHEF_AGENCE')")
     public ResponseEntity<List<ClientDTO>> getAll() {
         List<ClientDTO> clients = clientService.getAll().stream()
-                .map(this::toDTO)
+                .map(clientService::toDTO)
                 .toList();
         return ResponseEntity.ok(clients);
+    }
+
+    /**
+     * CLIENT — retourne son propre profil (via son compte User lié)
+     */
+    @GetMapping("/mon-profil")
+    @PreAuthorize("hasRole('CLIENT')")
+    public ResponseEntity<ClientDTO> monProfil(
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(clientService.getProfilClient(currentUser));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT_BANCAIRE', 'CHEF_AGENCE')")
     public ResponseEntity<ClientDTO> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(toDTO(clientService.getById(id)));
+        return ResponseEntity.ok(clientService.toDTO(clientService.getById(id)));
     }
 
     @GetMapping("/search")
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT_BANCAIRE', 'CHEF_AGENCE')")
     public ResponseEntity<List<ClientDTO>> search(@RequestParam String q) {
         List<ClientDTO> clients = clientService.search(q).stream()
-                .map(this::toDTO)
+                .map(clientService::toDTO)
                 .toList();
         return ResponseEntity.ok(clients);
     }
 
+    /**
+     * Création d'un client par l'agent — retourne les credentials générés
+     */
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT_BANCAIRE', 'CHEF_AGENCE')")
     public ResponseEntity<ClientDTO> create(
             @Valid @RequestBody ClientDTO dto,
             @AuthenticationPrincipal User currentUser) {
-        return ResponseEntity.ok(toDTO(clientService.create(dto, currentUser)));
+        // La méthode retourne déjà le DTO avec loginGenere + motDePasseTemporaire
+        return ResponseEntity.ok(clientService.create(dto, currentUser));
     }
 
     @PutMapping("/{id}")
@@ -59,7 +73,7 @@ public class ClientController {
             @PathVariable Long id,
             @Valid @RequestBody ClientDTO dto,
             @AuthenticationPrincipal User currentUser) {
-        return ResponseEntity.ok(toDTO(clientService.update(id, dto, currentUser)));
+        return ResponseEntity.ok(clientService.toDTO(clientService.update(id, dto, currentUser)));
     }
 
     @PutMapping("/{id}/statut")
@@ -68,23 +82,7 @@ public class ClientController {
             @PathVariable Long id,
             @RequestParam StatutClient statut,
             @AuthenticationPrincipal User currentUser) {
-        return ResponseEntity.ok(toDTO(clientService.changeStatut(id, statut, currentUser)));
-    }
-
-    private ClientDTO toDTO(Client client) {
-        ClientDTO dto = new ClientDTO();
-        dto.setId(client.getId());
-        dto.setNom(client.getNom());
-        dto.setPrenom(client.getPrenom());
-        dto.setCin(client.getCin());
-        dto.setTelephone(client.getTelephone());
-        dto.setEmail(client.getEmail());
-        dto.setAdresse(client.getAdresse());
-        dto.setStatut(client.getStatut().name());
-        dto.setDateCreation(client.getDateCreation().toString());
-        dto.setCreeParNom(client.getCreePar() != null ? client.getCreePar().getNomComplet() : null);
-        dto.setNombreComptes(client.getComptes() != null ? client.getComptes().size() : 0);
-        return dto;
+        return ResponseEntity.ok(clientService.toDTO(clientService.changeStatut(id, statut, currentUser)));
     }
 
     @DeleteMapping("/{id}")

@@ -27,4 +27,10 @@ public class ClientDTO {
     private String dateCreation;
     private String creeParNom;
     private int nombreComptes;
+
+    // Identifiants d'accès — toujours visibles par l'agent/admin
+    private String clientCode;           // Ex: CLI-A1B2C3
+    private String loginGenere;          // Ex: cli.dupont.jean
+    private String motDePasseTemporaire; // Mot de passe actuel en clair (consultation agent)
+
 }

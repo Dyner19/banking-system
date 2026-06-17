@@ -14,15 +14,17 @@ import java.util.Optional;
 public interface ClientRepository extends JpaRepository<Client, Long> {
     Optional<Client> findByCin(String cin);
     boolean existsByCin(String cin);
+    boolean existsByClientCode(String clientCode);
+    Optional<Client> findByUserAccountId(Long userId);
     List<Client> findByStatut(StatutClient statut);
     long countByStatut(StatutClient statut);
 
-    @Query("SELECT DISTINCT c FROM Client c LEFT JOIN FETCH c.creePar LEFT JOIN FETCH c.comptes")
+    @Query("SELECT DISTINCT c FROM Client c LEFT JOIN FETCH c.creePar LEFT JOIN FETCH c.userAccount LEFT JOIN FETCH c.comptes")
     List<Client> findAllWithRelations();
 
-    @Query("SELECT c FROM Client c LEFT JOIN FETCH c.creePar LEFT JOIN FETCH c.comptes WHERE c.id = :id")
+    @Query("SELECT c FROM Client c LEFT JOIN FETCH c.creePar LEFT JOIN FETCH c.userAccount LEFT JOIN FETCH c.comptes WHERE c.id = :id")
     Optional<Client> findByIdWithRelations(@Param("id") Long id);
 
-    @Query("SELECT DISTINCT c FROM Client c LEFT JOIN FETCH c.creePar LEFT JOIN FETCH c.comptes WHERE LOWER(c.nom) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(c.prenom) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(c.cin) LIKE LOWER(CONCAT('%', :query, '%'))")
+    @Query("SELECT DISTINCT c FROM Client c LEFT JOIN FETCH c.creePar LEFT JOIN FETCH c.userAccount LEFT JOIN FETCH c.comptes WHERE LOWER(c.nom) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(c.prenom) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(c.cin) LIKE LOWER(CONCAT('%', :query, '%'))")
     List<Client> search(@Param("query") String query);
 }

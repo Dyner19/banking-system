@@ -1,46 +1,36 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
+import { useApi } from '../hooks/useApi';
+import { STATUT_COMPTE_BADGE, apiErr, fmt } from '../utils';
+import { PageHeader, Spinner, EmptyRow, Actions } from '../components/ui';
 import { Plus, Eye, Lock, Unlock, Trash2 } from 'lucide-react';
 import CompteModal from './CompteModal';
 
-const statutBadge = { ACTIF: 'badge-success', BLOQUE: 'badge-danger', CLOTURE: 'badge-neutral' };
-const fmt = (n) => Number(n || 0).toLocaleString('fr-MA', { minimumFractionDigits: 2 });
-
 export default function CompteList() {
-  const [comptes, setComptes] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modal, setModal] = useState(false);
   const { hasRole } = useAuth();
   const navigate = useNavigate();
+  const { data: comptes, loading, reload } = useApi('/comptes');
 
-  const load = () => {
-    setLoading(true);
-    api.get('/comptes').then(r => setComptes(r.data)).catch(() => toast.error('Erreur')).finally(() => setLoading(false));
-  };
+  const changeStatut = (num, s) =>
+    api.put(`/comptes/${num}/statut?statut=${s}`)
+      .then(() => { toast.success('Statut modifié'); reload(); })
+      .catch(e => toast.error(apiErr(e)));
 
-  useEffect(() => { load(); }, []);
-
-  const handleStatut = (num, statut) => {
-    api.put(`/comptes/${num}/statut?statut=${statut}`).then(() => { toast.success('Statut modifié'); load(); }).catch(e => toast.error(e.response?.data?.message || 'Erreur'));
-  };
-
-  const handleDelete = (num) => {
+  const del = (num) =>
     api.delete(`/comptes/${num}`)
-      .then(() => { toast.success('Compte supprimé'); load(); })
-      .catch(e => toast.error(e.response?.data?.message || 'Erreur lors de la suppression'));
-  };
+      .then(() => { toast.success('Compte supprimé'); reload(); })
+      .catch(e => toast.error(apiErr(e)));
 
   return (
     <>
-      <div className="page-header">
-        <div><h1 className="page-title">Comptes</h1><p className="page-subtitle">Gestion des comptes bancaires</p></div>
-        <button className="btn btn-primary" onClick={() => setModalOpen(true)}><Plus size={18} /> Ouvrir un compte</button>
-      </div>
+      <PageHeader title="Comptes" subtitle="Gestion des comptes bancaires"
+        action={<button className="btn btn-primary" onClick={() => setModal(true)}><Plus size={18} /> Ouvrir un compte</button>} />
       <div className="page-content">
-        {loading ? <div className="loading"><div className="spinner"></div></div> : (
+        {loading ? <Spinner /> : (
           <div className="table-container">
             <table>
               <thead><tr><th>N° Compte</th><th>Type</th><th>Client</th><th>Solde</th><th>Statut</th><th>Actions</th></tr></thead>
@@ -51,30 +41,30 @@ export default function CompteList() {
                     <td><span className="badge badge-info">{c.typeCompte}</span></td>
                     <td>{c.clientNom} {c.clientPrenom}</td>
                     <td style={{ fontWeight: 700 }}>{fmt(c.solde)} MAD</td>
-                    <td><span className={`badge ${statutBadge[c.statut]}`}>{c.statut}</span></td>
+                    <td><span className={`badge ${STATUT_COMPTE_BADGE[c.statut]}`}>{c.statut}</span></td>
                     <td>
-                      <div style={{ display: 'flex', gap: 6 }}>
+                      <Actions>
                         <button className="btn btn-outline btn-sm btn-icon" onClick={() => navigate(`/comptes/${c.numCompte}`)}><Eye size={16} /></button>
                         {hasRole('ADMIN', 'CHEF_AGENCE') && c.statut === 'ACTIF' && (
-                          <button className="btn btn-danger btn-sm btn-icon" title="Bloquer" onClick={() => handleStatut(c.numCompte, 'BLOQUE')}><Lock size={16} /></button>
+                          <button className="btn btn-danger btn-sm btn-icon" title="Bloquer" onClick={() => changeStatut(c.numCompte, 'BLOQUE')}><Lock size={16} /></button>
                         )}
                         {hasRole('ADMIN', 'CHEF_AGENCE') && c.statut === 'BLOQUE' && (
-                          <button className="btn btn-success btn-sm btn-icon" title="Débloquer" onClick={() => handleStatut(c.numCompte, 'ACTIF')}><Unlock size={16} /></button>
+                          <button className="btn btn-success btn-sm btn-icon" title="Débloquer" onClick={() => changeStatut(c.numCompte, 'ACTIF')}><Unlock size={16} /></button>
                         )}
                         {hasRole('ADMIN') && (
-                          <button className="btn btn-danger btn-sm btn-icon" title="Supprimer" onClick={() => handleDelete(c.numCompte)} style={{marginLeft: 'auto'}}><Trash2 size={16} /></button>
+                          <button className="btn btn-danger btn-sm btn-icon" onClick={() => del(c.numCompte)}><Trash2 size={16} /></button>
                         )}
-                      </div>
+                      </Actions>
                     </td>
                   </tr>
                 ))}
-                {!comptes.length && <tr><td colSpan={6}><div className="empty-state"><p>Aucun compte</p></div></td></tr>}
+                {!comptes.length && <EmptyRow colSpan={6} message="Aucun compte" />}
               </tbody>
             </table>
           </div>
         )}
       </div>
-      {modalOpen && <CompteModal onClose={() => setModalOpen(false)} onSaved={() => { setModalOpen(false); load(); }} />}
+      {modal && <CompteModal onClose={() => setModal(false)} onSaved={() => { setModal(false); reload(); }} />}
     </>
   );
 }

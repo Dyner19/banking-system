@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '../api/axios';
+import { PageHeader, Spinner } from '../components/ui';
+import { datetime } from '../utils';
 
 export default function AuditLog() {
   const [audits, setAudits] = useState([]);
@@ -20,11 +22,9 @@ export default function AuditLog() {
 
   return (
     <>
-      <div className="page-header">
-        <div><h1 className="page-title">Journal d'audit</h1><p className="page-subtitle">Traçabilité des opérations du système</p></div>
-      </div>
+      <PageHeader title="Journal d'audit" subtitle="Traçabilité des opérations du système" />
       <div className="page-content">
-        {loading ? <div className="loading"><div className="spinner"></div></div> : (
+        {loading ? <Spinner /> : (
           <>
             <div className="table-container">
               <table>
@@ -33,7 +33,7 @@ export default function AuditLog() {
                   {audits.map(a => (
                     <tr key={a.id}>
                       <td>#{a.id}</td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{new Date(a.dateAction).toLocaleString('fr-FR')}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{datetime(a.dateAction)}</td>
                       <td><span className="badge badge-info">{a.action}</span></td>
                       <td style={{ maxWidth: 400, overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.details || '—'}</td>
                       <td>{a.utilisateurNom || '—'}</td>

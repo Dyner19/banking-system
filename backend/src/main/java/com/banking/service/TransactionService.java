@@ -53,7 +53,7 @@ public class TransactionService {
         Transaction saved = transactionRepository.save(transaction);
         auditService.log("DEPOT",
                 "Dépôt de " + dto.getMontant() + " MAD sur le compte " + dto.getCompteSource(),
-                currentUser);
+                currentUser.getId());
         return saved;
     }
 
@@ -80,7 +80,7 @@ public class TransactionService {
         Transaction saved = transactionRepository.save(transaction);
         auditService.log("RETRAIT",
                 "Retrait de " + dto.getMontant() + " MAD du compte " + dto.getCompteSource(),
-                currentUser);
+                currentUser.getId());
         return saved;
     }
 
@@ -119,7 +119,7 @@ public class TransactionService {
         Transaction saved = transactionRepository.save(transaction);
         auditService.log("VIREMENT",
                 "Virement de " + dto.getMontant() + " MAD de " + dto.getCompteSource() + " vers " + dto.getCompteDestination(),
-                currentUser);
+                currentUser.getId());
         return saved;
     }
 

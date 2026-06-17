@@ -3,6 +3,7 @@ package com.banking.service;
 import com.banking.entity.JournalAudit;
 import com.banking.entity.User;
 import com.banking.repository.JournalAuditRepository;
+import com.banking.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -14,9 +15,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class JournalAuditService {
 
     private final JournalAuditRepository journalAuditRepository;
+    private final UserRepository userRepository;
 
     @Transactional
-    public void log(String action, String details, User utilisateur) {
+    public void log(String action, String details, Long utilisateurId) {
+        User utilisateur = (utilisateurId != null)
+                ? userRepository.getReferenceById(utilisateurId)
+                : null;
         JournalAudit audit = JournalAudit.builder()
                 .action(action)
                 .details(details)
@@ -31,3 +36,4 @@ public class JournalAuditService {
                 PageRequest.of(page, size));
     }
 }
+
