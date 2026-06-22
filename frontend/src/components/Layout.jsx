@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { LayoutDashboard, Users, CreditCard, ArrowLeftRight, Clock, UserCog, Shield, LogOut, Send } from 'lucide-react';
 import { ROLE_LABELS } from '../utils';
 import NotificationPanel from './NotificationPanel';
+import novaBankLogo from '../assets/novabank_logo.png';
 
 const NAV = [
   { section: 'Principal', items: [
@@ -12,7 +13,7 @@ const NAV = [
   { section: 'Gestion', items: [
     { path: '/clients',   Icon: Users,          label: 'Clients',       roles: ['ADMIN', 'AGENT_BANCAIRE', 'CHEF_AGENCE'] },
     { path: '/comptes',   Icon: CreditCard,      label: 'Comptes',       roles: ['ADMIN', 'AGENT_BANCAIRE', 'CHEF_AGENCE'] },
-    { path: '/operations',Icon: ArrowLeftRight,  label: 'Opérations',    roles: ['ADMIN', 'AGENT_BANCAIRE', 'CHEF_AGENCE'] },
+    { path: '/operations',Icon: ArrowLeftRight,  label: 'Opérations',    roles: ['CHEF_AGENCE'] },
     { path: '/historique',Icon: Clock,           label: 'Historique',    roles: ['ADMIN', 'AGENT_BANCAIRE', 'CHEF_AGENCE'] },
     { path: '/demandes',  Icon: Send,            label: 'Demandes',      roles: ['ADMIN', 'AGENT_BANCAIRE', 'CHEF_AGENCE', 'CLIENT'] },
   ]},
@@ -32,8 +33,8 @@ export default function Layout() {
     <div className="app-layout">
       <aside className="sidebar">
         <div className="sidebar-header">
-          <div className="sidebar-logo">🏦</div>
-          <div><div className="sidebar-title">BankSys</div><div className="sidebar-subtitle">Gestion Bancaire</div></div>
+          <img src={novaBankLogo} alt="NovaBank" className="sidebar-logo-img" />
+          <div><div className="sidebar-title">NovaBank</div><div className="sidebar-subtitle">Votre confiance, notre engagement</div></div>
         </div>
         <nav className="sidebar-nav">
           {NAV.map(({ section, items }) => {

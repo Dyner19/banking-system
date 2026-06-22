@@ -35,11 +35,11 @@ function AppRoutes() {
           { path: 'clients/:id',       El: ClientDetail },
           { path: 'comptes',           El: CompteList },
           { path: 'comptes/:numCompte',El: CompteDetail },
-          { path: 'operations',        El: Operations },
           { path: 'historique',        El: Historique },
         ].map(({ path, El }) => (
           <Route key={path} path={path} element={<Guard roles={STAFF_ROLES}><El /></Guard>} />
         ))}
+        <Route path="operations" element={<Guard roles={['CHEF_AGENCE']}><Operations /></Guard>} />
         <Route path="users" element={<Guard roles={['ADMIN']}><UserList /></Guard>} />
         <Route path="audit" element={<Guard roles={['ADMIN', 'CHEF_AGENCE']}><AuditLog /></Guard>} />
         <Route path="demandes" element={<DemandesPage />} />

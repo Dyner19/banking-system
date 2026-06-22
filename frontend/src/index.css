@@ -95,6 +95,14 @@ body {
   box-shadow: 0 4px 15px rgba(26,86,219,0.4);
 }
 
+.sidebar-logo-img {
+  width: 44px; height: 44px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  box-shadow: 0 4px 15px rgba(26,86,219,0.4);
+  flex-shrink: 0;
+}
+
 .sidebar-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
 .sidebar-subtitle { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
@@ -425,6 +433,14 @@ tr:last-child td { border-bottom: none; }
   font-size: 32px;
   box-shadow: 0 8px 30px rgba(26,86,219,0.4);
   margin-bottom: 16px;
+}
+
+.login-logo-img {
+  width: 120px; height: 120px;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  margin-bottom: 12px;
+  filter: drop-shadow(0 8px 30px rgba(26,86,219,0.5));
 }
 .login-logo h1 {
   color: white; font-size: 24px; font-weight: 800;

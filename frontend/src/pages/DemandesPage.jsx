@@ -120,7 +120,7 @@ function VueAgent({ demandes, loading, onValider, onRefuser, onRefresh }) {
 }
 
 // ─── Vue CLIENT ───────────────────────────────────────────────────────────────
-const FORM_INIT = { typeTransaction: 'DEPOT', montant: '', compteSource: '', compteDestination: '', description: '' };
+const FORM_INIT = { typeTransaction: 'VIREMENT', montant: '', compteSource: '', compteDestination: '', description: '' };
 
 function VueClient({ demandes, loading, onSoumettre, onRefresh }) {
   const [showForm, setShowForm] = useState(false);
@@ -159,7 +159,7 @@ function VueClient({ demandes, loading, onSoumettre, onRefresh }) {
                   <div className="form-group">
                     <label className="form-label">Type de transaction</label>
                     <select className="form-input" value={form.typeTransaction} onChange={setField('typeTransaction')}>
-                      <option value="DEPOT">Dépôt</option><option value="RETRAIT">Retrait</option><option value="VIREMENT">Virement</option>
+                      <option value="VIREMENT">Virement</option>
                     </select>
                   </div>
                   <div className="form-group">

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Eye, EyeOff, KeyRound, X, CheckCircle } from 'lucide-react';
 import api from '../api/axios';
+import novaBankLogo from '../assets/novabank_logo.png';
 
 // Champ mot de passe avec bouton show/hide
 function PwdInput({ value, onChange, placeholder, style }) {
@@ -103,8 +104,8 @@ export default function LoginPage() {
       <div className="login-container">
         <div className="login-card">
           <div className="login-logo">
-            <div className="login-logo-icon">🏦</div>
-            <h1>Système Bancaire</h1>
+            <img src={novaBankLogo} alt="NovaBank" className="login-logo-img" />
+            <h1>NovaBank</h1>
             <p>Connectez-vous à votre espace</p>
           </div>
           {error && <div className="login-error">{error}</div>}
